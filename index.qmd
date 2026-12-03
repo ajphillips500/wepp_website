@@ -8,6 +8,60 @@ options(tinytex.verbose = TRUE)
 library(kableExtra)
 ```
 
+## December 1, 2026
+
+### Summary
+
+This week I report on the research question for Manuscript 1 and the three novel components. I propose practical experiments and possible theoretical components for Manuscript 1 and suggest research questions for Manuscripts 2 and 3. I also report on the most relevant paper I've read since the last meeting, which contains additional perspective on desirable cluster characteristics.
+
+### Random Partitions for Microclustering
+
+The authors Benedetto, Caron, and Teh present a class of nonexchangeable random partitions in their 2021 paper ["Nonexchangeable Random Partitions for Microclustering"](https://www.jstor.org/stable/27169449) and describe the asymptotic behavior of the cluster characteristics as the number of observations $n$ goes to infinity. They construct the model to possess two properties in particular: 
+
+- The cluster sizes grow at a sub-linear rate with $n$ (microclustering), controlled by interpretable parameters.
+- The proportion of clusters of a given size grows sub-linearly with $n$, also controlled by interpretable parameters.
+
+Unfortunately, the approach Benedetto et al. take to define their class of random partitions, based on a Poissonization of a completely random measure, is unfamiliar to me and I am not confident in my ability to describe it here. However, the most relevant details for my own work are the cluster characteristics they chose to investigate.
+
+The authors study how cluster characteristics vary with $n$, rather than how they vary with parameters, which is a potentially useful line of inquiry for myself as well. The characteristics they track have clear correlations with the number and evenness of the clusters. I will look into obtaining theoretical results for the Modified CRP's cluster characteristics and will add the proportion of clusters of different sizes to the quantities I track in prior elicitation studies.
+
+### Thesis Proposal
+
+Suppose we are fitting a mixture of experts regression model. This involves probabilistically dividing the data into clusters and fitting an independent expert model to each cluster. Ideally, each cluster should be well suited to fit the expert model, containing data that accords with the expert's model assumptions and containing enough data for the expert to make meaningful inferences and predictions. Logically, the clustering component should be covariate-dependent distribution over clusterings so that the data assigned to each expert is similar in the covariate space. We would also like inference on this distribution to have a low complexity cost and thus be viable for large data sets and data sets with many predictors.
+
+#### Literature Review
+
+Dependent Dirichlet processes (DDPs) are distributions over clusterings that can accommodate many forms of non-exchangeability, including spatial or temporal dependence. This is accomplished through a modification of the stick-breaking representation of the Dirichlet process, where either the atom locations or weights are dependent on the covariates. DDPs are computationally intensive, however, even when the parameters of the clustering distribution are held fixed.
+
+Researchers in machine learning have developed the enriched Dirichlet process (EDP) which uses two layers of clustering to ensure that the response variable dominates the clustering structure even when the inputs are high-dimensional. The data is partitioned first on the response, then the data within each cluster is partitioned into subclusters based on the inputs. However, the EDP is exchangeable and not covariate-dependent.
+
+A third class of covariate-dependent clustering distributions can be defined by directly modifying the conditional probabilities of the Chinese restaurant process to be covariate dependent. Drs. David Blei and Peter Frazier were the first to define a subclass of these distributions, which they called the distance-dependent Chinese restaurant process (DDCRP). The modified CRP introduced by Rasmussen and Ghahramani is also a dependent CRP, though not a DDCRP. The number of parameters does not scale with the number of data points and only scales linearly with the number of input variables, so these distributions are less computationally intensive than DDPs.
+
+#### Manuscript 1
+
+Dependent Chinese restaurant processes combine the useful characteristics of dependent Dirichlet processes and enriched Dirichlet processes, but there is little research on how they can be implemented effectively. Blei and Frazier noted that for most choices of decay function the DDCRP does not result in a valid distribution, and thus did not try to derive any general distributional properties. In Manuscript 1, I define a realization of the DDCRP with a Gaussian decay function and explain how it and the Modified CRP can be incorporated into a mixture of experts model. This involves the following novel components:
+
+- Derivation of the density of the cluster assignments, $p(z|\alpha,\phi)$, for MCRP and Gaussian DDCRP and proof that they are valid distributions and stochastic processes.
+- The concept of distribution over clusters being a prior on the cluster characteristics directly, useful for selecting desirable cluster characteristics and necessary because Dependent CRP "priors" are highly informative.
+- An algorithm to search the parameter space of the MCRP and Gaussian DDCRP to identify suitable parameter values which correspond with given prior beliefs.
+
+For theoretical components, I have proofs that the MCRP and Gaussian DDCRP are valid distributions. I have observed how cluster count and evenness seem to increase with $\alpha$ and decrease with $\phi$. If these relationships could be proven, it would provide theoretical justification for a simplified search algorithm.
+
+Relevant experiments for Manuscript 1 are prior elicitation studies to record the mean and standard deviation of cluster count and evenness, and the proportion of clusters of different size ranges. I will also develop an algorithm to select ratio parameter values that correspond to desired cluster count and evenness without searching the whole parameter space.
+
+#### Manuscripts 2 and 3
+
+Possible research questions for Manuscripts 2 and 3 are 
+
+- Conducting a prior sensitivity analysis, taking the dependent CRP as a prior on cluster characteristics in the iMGPE model.
+  - Are the cluster characteristics sensitive to the choice of $\alpha$ and $\phi$?
+  - Is prediction on the response variable sensitive to the choice of $\alpha$ and $\phi$?
+- Identifying ways to conduct inference on the clustering parameters of dependent CRPs. 
+  - Determine whether the use of Besag's pseudolikelihood by Rasmussen and Ghahramani can be justified theoretically or by experiment. 
+  - Without fixing the parameter values, we are no longer putting an informative prior on the cluster characteristics. Do we still obtain desirable cluster characteristics such as clusters being large enough to support a fitted expert?
+- Studying how the cluster characteristics of dependent Chinese restaurant processes behave with multi-input data. 
+  - Is the clustering behavior dominated by the input variables?
+
 ## November 17, 2026
 
 ### Summary
@@ -19,7 +73,7 @@ This week I updated my plan for my thesis proposal and continued reviewing the r
 I continue to survey the existing literature on covariate-dependent clustering distributions. I pay special attention to whether other proposed distributions possess the following characteristics.
 
 - Exchangeability: Whether the distribution treats observations as exchangeable.
-- Marginal Invariance: Whether 
+- Marginal Invariance: Whether
 - Scalability: How fast computational complexity grows as the number of observations increases.
 - Interpretability of Covariates: Whether the distribution allows different covariates to affect the clustering distribution in different ways or to different degrees and whether inference can be performed on these differences.
 - Estimability: Whether the parameters of the clustering distribution can be learned or whether they must be fixed at reasonable values.
@@ -28,10 +82,9 @@ I have also updated my thesis proposal plan with checkpoints for preparing draft
 
 ### Bayesian Density Regression
 
-The authors Dunson et al. present a Bayesian approach to density estimation of a response variable $Y$ given predictors $X$ that bears many similarities to the distance dependent Chinese restaurant process in a 2007 paper called ["Bayesian Density Regression"](https://doi.org/10.1111/j.1467-9868.2007.00582.x). They associate each location with a basis function $G_i(\cdot)$ draw from a Dirichlet process prior $DP(\alpha,G_0)$ and model each $Y_i$ as being drawn from a probability measure equal to a weighted sum of the basis functions across all locations, where the weights for $Y_i$ depend on the predictors $X_i$. That is, 
+The authors Dunson et al. present a Bayesian approach to density estimation of a response variable $Y$ given predictors $X$ that bears many similarities to the distance dependent Chinese restaurant process in a 2007 paper called ["Bayesian Density Regression"](https://doi.org/10.1111/j.1467-9868.2007.00582.x). They associate each location with a basis function $G_i(\cdot)$ draw from a Dirichlet process prior $DP(\alpha,G_0)$ and model each $Y_i$ as being drawn from a probability measure equal to a weighted sum of the basis functions across all locations, where the weights for $Y_i$ depend on the predictors $X_i$. That is,
 
-$$Y_i\sim G_x(\cdot) = \sum_{j=1}^n b_j(x)G_j(\cdot)$$
-$$b_j(x)= \frac{\gamma_j K(x,x_j)}{\sum_{l=1}^n \gamma_l K(x,x_l)}$$
+$$Y_i\sim G_x(\cdot) = \sum_{j=1}^n b_j(x)G_j(\cdot)$$ $$b_j(x)= \frac{\gamma_j K(x,x_j)}{\sum_{l=1}^n \gamma_l K(x,x_l)}$$
 
 The authors use $K(x,x')=\exp(-\psi ||x-x'||^2)$, which allows the distribution of $Y$ to vary with the predictors so that observations that are close together in the predictor space will be drawn from similar distributions. They call this prior a weighted mixture of DP (WMDP) priors.
 
@@ -57,20 +110,20 @@ I have set the following goals to prepare a revised thesis proposal for the grad
 
 1.  By the end of the month (Dec. 1):
 
-  - Finish literature review.
-  - Define the overall thesis research question and the research question for Manuscript 1.
-  - Define relevant experiments for Manuscript 1.
+- Finish literature review.
+- Define the overall thesis research question and the research question for Manuscript 1.
+- Define relevant experiments for Manuscript 1.
 
 2.  By the end of the semester (Dec. 15):
 
-  - Define the research question for Manuscripts 2 and 3.
-  - Conduct experiments for Manuscript 1.
-  - Identify my 3 new ideas for Manuscript 1.
+- Define the research question for Manuscripts 2 and 3.
+- Conduct experiments for Manuscript 1.
+- Identify my 3 new ideas for Manuscript 1.
 
 3.  By the end of winter break (Jan. 19):
 
-  - Plan 3 new ideas for Manuscripts 2 and 3.
-  - Write the thesis proposal and submit it to the committee.
+- Plan 3 new ideas for Manuscripts 2 and 3.
+- Write the thesis proposal and submit it to the committee.
 
 Final product: A written thesis proposal, containing a survey of the academic literature on covariate dependent clustering distributions. The proposal explains my research question and the 'gap' in the existing literature that I seek to fill. It lays out the research question of each manuscript and the three new things my first manuscript will add to the field.
 

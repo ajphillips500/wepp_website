@@ -8,19 +8,19 @@ title: "Research Plan"
 
   - Add 10-15 papers to my literature review.
   - Define the overall thesis research question and the research question for Manuscript 1.
+  - Identify my 3 novel concepts for Manuscript 1.
   - Define relevant experiments for Manuscript 1.
-  - Prepare an outline of the thesis proposal.
+  - Define the research question for Manuscripts 2 and 3.
 
 2.  By the end of the semester (Dec. 15):
 
-  - Define the research question for Manuscripts 2 and 3.
+  - Plan 3 novel concepts for Manuscripts 2 and 3.
   - Conduct experiments for Manuscript 1.
-  - Identify my 3 novel concepts for Manuscript 1.
   - Complete a draft of the thesis proposal.
 
 3.  By the end of winter break (Jan. 19):
 
-  - Plan 3 novel concepts for Manuscripts 2 and 3.
+  - continue experiments for Manuscripts 1 and 2.
   - Revise the thesis proposal and submit it to the committee.
 
 Final product: A written thesis proposal, containing a survey of the academic literature on covariate dependent clustering distributions. The proposal explains my research question and the 'gap' in the existing literature that I seek to fill. It lays out the research question of each manuscript and the three new things my first manuscript will add to the field.

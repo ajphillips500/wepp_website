@@ -44,6 +44,8 @@ Meeds, Edward & Osindero, Simon. (2005). An Alternative Infinite Mixture Of Gaus
 
 Sun, S., & Xu, X. (2011). Variational Inference for Infinite Mixtures of Gaussian Processes With Applications to Traffic Flow Prediction. IEEE Transactions on Intelligent Transportation Systems, 12, no. 2, 466-475, doi: 10.1109/TITS.2010.2093575.
 
+# Enriched Dirichlet Process
+
 Wade, S., Mongelluzzo, S., Petrone, S. An enriched conjugate prior for Bayesian
 nonparametric inference. Bayesian Analysis, 6:359–386, 2011.
 
