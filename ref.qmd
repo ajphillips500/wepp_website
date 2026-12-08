@@ -36,6 +36,12 @@ Chung, Y., Dunson, D.B. (2011). The local Dirichlet process. Annals Inst Stat Ma
 
 M. Blei, D., & I. Frazier, P. (2010). Distance Dependent Chinese Restaurant Processes. Journal of Machine Learning Research. <https://jmlr.org/papers/volume12/blei11a/blei11a.pdf>
 
+Airoldi, E. M., Costa, T., Bassetti, F., Leisen, F., & Guindani, M. (2014). Generalized species sampling priors with latent beta reinforcements. Journal of the American Statistical Association, 109(508), 1466-1480. <https://doi.org/10.1080/01621459.2014.950735>
+
+Dahl, D. B., Warr, R. L., & Jensen, T. P. (2025). Dependent random partitions by shrinking toward an anchor. Journal of the American Statistical Association, 120(552), 2684-2696. <https://doi.org/10.1080/01621459.2025.2485357> 
+
+Aflakparast, M., & de Gunst, M. (2019). Data integrative Bayesian inference for mixtures of regression models. Journal of the Royal Statistical Society: Series C (Applied Statistics), 68(4), 941-962. <https://doi.org/10.1111/rssc.12346>
+
 # Infinite Mixtures of Gaussian Processes
 
 Rasmussen, C. E., & Ghahramani, Z. (2001). Infinite mixtures of Gaussian process experts. Neural Information Processing Systems, 14, 881–888. <http://learning.eng.cam.ac.uk/zoubin/papers/iMGPE.pdf>

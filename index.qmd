@@ -8,6 +8,95 @@ options(tinytex.verbose = TRUE)
 library(kableExtra)
 ```
 
+## December 8, 2026
+
+### Summary
+
+This week I continued reviewing the academic literature for papers related to my own work with a number of examples presented below. I sketched out proofs for the relationships between the parameters of the Modified and distance-dependent CRPs and their clustering characteristics. Finally, I conducted a prior elicitation study comparing the mean and coefficient of variation of cluster count and evenness for both clustering methods.
+
+### Applications of the DDCRP
+
+I surveyed roughly 50 papers that cited Blei and Frasier's paper on the distance-dependent Chinese restaurant process. From these, I drew six papers that demonstrated real world applications of the DDCRP and three more that present alternative approaches to covariate-dependent clustering.
+
+1. [“Fully Supervised Speaker Diarization”](https://ieeexplore.ieee.org/abstract/document/8683892) by Zhang et al. is in the field of speech processing and speaker diarization (determining who spoke when in a sample of audio). It models speaker embeddings with shared-parameter RNNs whose states interleave over time and integrates a distance-dependent Chinese Restaurant Process (DDCRP) so the model can handle an unbounded/unknown number of speakers in a fully supervised, online generative framework.
+
+2. ["User preferences modeling using dirichlet process mixture model for a content-based recommender system"](https://www.sciencedirect.com/science/article/pii/S0950705118304799) by Drs. Cami, Hassanpour, and Mashayekhi seeks to model user preferences, such as in entertainment or social media contexts. In their model, resources accessed by the user are categorized by interest and into short-term and long-term categories by means of a distance-dependent Chinese Restaurant Process prior.
+
+3. [“Heuristic sample learning for complex urban scenes.”](https://www.sciencedirect.com/science/article/pii/S0924271620300058) by Zhang et al. is in the field of urban geography, mapping functional zones (urban, commercial, industrial, etc.) from very-high-resolution imagery and POI data. After selecting a mix of representative and confusing zone samples via a sparse topic model and deep forest, they uses the DDCRP to label those selected zones, enabling more accurate and efficient supervised classification of complex urban scenes.
+
+4. [“Cross-City Multi-Granular Adaptive Transfer Learning for Traffic Flow Prediction”](https://ieeexplore.ieee.org/abstract/document/9999315) by Drs. Mo and Gong applies the DDCRP to cross-city traffic-flow prediction in situations with limited data. It employs a distance-dependent Chinese Restaurant Process to cluster spatio-temporal traffic data features into discrete patterns.
+
+5. [“Coreference Resolution in a Modular, Entity-Centered Model”](https://aclanthology.org/N10-1061.pdf) by Drs. Haghighi and Klein utilizes the DDCRP in the natural language processing task of coreference resolution (identifying all expressions in a text that refer to the same real-world entity). The discourse module that assigns mentions to latent entities is realized as a distance-dependent Chinese Restaurant Process based on the positions of words within the text.
+
+6. [“Tracking human skill learning with a hierarchical Bayesian sequence model”](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009866)
+by Elteto et al. is in the field of cognitive science, modeling how humans learn a reaction-time test that challenges them to predict the next letter in a sequence based on the previous few. It fits a Bayesian nonparametric sequence model to reaction-time data utilizing a hierarchical variation on the DDCRP to gauge how many previous letters are being used to predict the next.
+
+Alternative approaches to covariate-dependent random partitions:
+
+1. In the 2014 paper ["Generalized Species Sampling Priors with Latent Beta Reinforcements"](https://doi.org/10.1080/01621459.2014.950735) Airoldi et al. borrow the concept of sampling from a distribution over partitions by sampling pairings of each data point to another from the DDCRP. They apply this to a new family of nonexchangeable species sampling sequences called the Beta-GOS process, a modification of the Generalized Ottawa Sequence.
+
+2. In the 2025 paper ["Dependent Random Partitions by Shrinking toward an Anchor"](https://doi.org/10.1080/01621459.2025.2485357), Drs. Dahl, Warr, and Jensen propose a possible alternative to covariate-dependent clustering distributions. They choose a "best guess" partition to serve as an anchor. Then they can sample from a distribution over clusters and shrink the probability of other partitions towards the anchor.
+
+3. In the 2019 paper ["Data Integrative Bayesian Inference for Mixtures of Regression Models"](https://doi.org/10.1111/rssc.12346), Drs. Aflakparast and de Gunst present an alternative to the DDCRP they call the data integrative CRP, which incorporates a similarity matrix $S$ between the locations in the data set of interest based on additional independent data.
+
+### Relationships Between Clustering Parameters and Cluster Count
+
+Suppose we have input data $X$ with $n$ observations which we cluster with a modified or distance-dependent Chinese restaurant process. Assume that the lengthscale parameter of the Gaussian kernel is scalar. We can prove certain relationships exist between the clustering parameters and the expected number and evenness of generated clusters.
+
+For the Modified CRP, the probability of adding a data point to a new cluster is $\alpha/(n-1+\alpha)$. Then the expected number of clusters in a new cluster arrangement, generated by adding points one at a time, is as follows. 
+
+$$E(C)=\sum_{i=1}^n \frac{\alpha}{\alpha+i-1}= \alpha (\psi(\alpha+n)-\psi(\alpha))$$
+
+where $\psi(\cdot)$ is the digamma function. Clearly, $E(C)$ increases with $\alpha$.
+
+In practice, we do not build a cluster arrangement from scratch but start with an initial cluster arrangement and iteratively update it by taking points out one at a time and adding them back to the arrangement. A take-one-out update increases the number of clusters each time a point that was clustered with other points starts a new cluster (which happens with probability $\propto \alpha$). An update decreases the number of clusters when every point in an existing cluster is reassigned to a different existing cluster.
+
+Consequently, for an MCMC chain of MCRP clustering updates, $\phi$ affects the number of clusters as well as $\alpha$. Once a point has been clustered with points close to it, a take-one-out update is more likely to return it to its original cluster than to move it to a new cluster. This disparity in probability increases as $\phi$ decreases, so clusters become less likely to merge and the expected number of clusters increases.
+
+For the Gaussian distance-dependent CRP, there are two ways a cluster can be generated. A data point may link to itself with probability proportional to $\alpha$ or a collection of points may link to each other (e.g. $A\to B\to C\to A$). The latter is hard to track, but a lower bound on the expected number of clusters in a new cluster arrangement can be obtained as follows.
+
+$$E(C)\geq E(\text{\# of self-links}) =1+\sum_{i=2}^n \frac{\alpha}{\alpha+ \sum_{j=1}^{i-1} \exp(-||X_i,X_j||^2/\phi)}$$
+
+Thus, as $\alpha$ increases, the expected number of clusters also increases. As $\phi$ increases, the sum in the denominator gets larger, causing the expected number of clusters to decrease. 
+
+I do not have formal proofs of the relationship between the clustering parameters and evenness, but I have some theories about how those relationships work in concept. Evenness naturally increases as the number of clusters approaches $n$ since with many clusters the majority must be close in size. When $C=n$ all clusters must be the same size. Thus, evenness increases as $\alpha$ increases and as $\phi$ decreases.
+
+In addition, assume that $X_i$ and $X_j$ are two points in the input space that are nearest neighbors. As $\phi\to 0$, the probability of assigning $X_i$ to a cluster containing $X_j$ under the MCRP or the probability of $X_i$ linking to $X_j$ under the Gaussian DDCRP approach one minus the probability of assigning $X_i$ to a new cluster or itself. This behavior results in clusters of size 1 or 2 almost exclusively, a partition with high evenness.
+
+```{r}
+#Based on the relationships established in the previous section, we can justify the following algorithm to search the parameter space for values that imply specific expectations of the cluster characteristics.
+
+#- Let $C^{(T)}$ be our prior belief on the expected number of clusters. Let $E^{(T)}$ be our prior belief on the expected Pielou's evenness of the clustering. 
+#  - Choose error thresholds $\epsilon_C>0$ and $\epsilon_E>0$. 
+#  - Choose initial values for $\pi_\alpha$ and $\pi_\phi$ denoted as $\pi_\alpha^{(0)}$ and $\pi_\phi^{(0)}$. 
+
+#- Run a Monte Carlo Markov Chain on the desired cluster distribution, recording the cluster count and evenness at each iteration, until those metrics reach convergence. 
+#  - Record the mean cluster count and evenness as $C^{(0)}$ and $E^{(0)}$.
+
+#- While $|C^{(i)}-C^{(T)}| >\epsilon_C$ or $|E^{(i)}-E^{(T)}| >\epsilon_E$:
+#  - For odd $i$, update $\pi_\alpha$. If $C^{(i)} > C^{(T)}$ increase $\pi_\alpha$.
+```
+
+### Mean and Std. Dev. of Cluster Characteristics
+
+I conducted a full prior elicitation study using three data sets generated from a $Beta(1.5,1.5)$ distribution, with $10$, $100$, and $500$ points. I then scaled each data set to the interval $[0,1]$. I let the ratio clustering parameters $\pi_{\alpha}$ and $\pi_{\phi}$ vary from $0.0001$ to $1$.
+
+I ran the Modified Chinese Restaurant Process and the distance-dependent CRP on each combination of $\pi_\alpha$ and $\pi_\phi$ for 1000 iterations past convergence as indicated by the single-chain $\widehat R$. Below, the mean and the coefficient of variation of cluster count and Pielou's evenness are plotted for the Modified CRP.
+
+```{r}
+knitr::include_graphics('Reports2/plot1-12-8-26.png')
+knitr::include_graphics('Reports2/plot2-12-8-26.png')
+```
+
+Here, the mean and the coefficient of variation of cluster count and Pielou's evenness are plotted for the distance-dependent CRP.
+
+```{r}
+knitr::include_graphics('Reports2/plot1-12-8-26.png')
+knitr::include_graphics('Reports2/plot2-12-8-26.png')
+```
+
+I am experimenting with using the proportion of clusters at each iteration which fall into different bins as additional metrics. I am still debugging the code for this experiment. 
+
 ## December 1, 2026
 
 ### Summary
